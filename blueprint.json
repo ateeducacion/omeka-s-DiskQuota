@@ -64,7 +64,7 @@
       "media": [
         {
           "type": "url",
-          "url": "./assets/samples/playground-sample.png",
+          "url": "https://raw.githubusercontent.com/ateeducacion/omeka-s-playground/main/assets/samples/playground-sample.png",
           "title": "Playground sample image"
         }
       ]
@@ -77,7 +77,7 @@
       "media": [
         {
           "type": "url",
-          "url": "./assets/samples/thomas-carlyle-oil-painting-1868.jpg",
+          "url": "https://raw.githubusercontent.com/ateeducacion/omeka-s-playground/main/assets/blueprints/samples/thomas-carlyle-oil-painting-1868.jpg",
           "title": "Thomas Carlyle Oil Painting 1868"
         }
       ]
@@ -90,7 +90,7 @@
       "media": [
         {
           "type": "url",
-          "url": "./assets/samples/beethoven-public-domain.ogg",
+          "url": "https://raw.githubusercontent.com/ateeducacion/omeka-s-playground/main/assets/blueprints/samples/beethoven-public-domain.ogg",
           "title": "Public domain Beethoven recording"
         }
       ]
