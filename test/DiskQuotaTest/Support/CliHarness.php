@@ -19,6 +19,10 @@ use OSC\Extension\Reporter;
  * configure(), then execute() with the given input, capturing stdout data and stderr messages.
  *
  * Input is given already parsed, keyed by camelCase name; the format flag as $format.
+ *
+ * It implements the six interfaces omeka-s-cli passes to a command, hence its many public methods.
+ *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
 class CliHarness implements Context, Definition, Input, Omeka, Output, Reporter
 {

@@ -25,16 +25,7 @@ final class ReportCommand extends AbstractQuotaCommand
 
     public function execute(Input $input, Context $context): int
     {
-        $user = $input->value('user');
-        $site = $input->value('site');
-        if ($user === null && $site === null) {
-            $api = $context->omeka()->getApi();
-            $users = $api->search('users')->getContent();
-            $sites = $api->search('sites')->getContent();
-        } else {
-            $users = $user === null ? [] : [self::user($context, $user)];
-            $sites = $site === null ? [] : [self::site($context, $site)];
-        }
+        [$users, $sites] = $this->targets($input, $context);
 
         /** @var DiskQuotaManager $manager */
         $manager = $context->omeka()->getServiceManager()->get('DiskQuota\DiskQuotaManager');
@@ -57,14 +48,36 @@ final class ReportCommand extends AbstractQuotaCommand
 
         $output = $context->output();
         if ($output->format(OutputFormat::Table) !== OutputFormat::Json) {
-            // Same units as the admin usage block: MB with two decimals, quota in whole MB.
-            foreach ($rows as &$row) {
-                $row['used_mb'] = number_format($row['used'] / (1024 * 1024), 2, '.', '') . ' MB';
-                $row['quota_mb'] = $row['quota'] > 0 ? ($row['quota'] / (1024 * 1024)) . ' MB' : 'unlimited';
-            }
-            unset($row);
+            $rows = array_map([self::class, 'withMegabytes'], $rows);
         }
         $output->formatted($rows, OutputFormat::Table);
         return 0;
+    }
+
+    /**
+     * The users and sites to report: the ones given with --user/--site, or all of them.
+     *
+     * @return array{0: array, 1: array} Users and sites (API representations).
+     */
+    private function targets(Input $input, Context $context): array
+    {
+        $user = $input->value('user');
+        $site = $input->value('site');
+        if ($user === null && $site === null) {
+            $api = $context->omeka()->getApi();
+            return [$api->search('users')->getContent(), $api->search('sites')->getContent()];
+        }
+        return [
+            $user === null ? [] : [self::user($context, $user)],
+            $site === null ? [] : [self::site($context, $site)],
+        ];
+    }
+
+    /** Same units as the admin usage block: MB with two decimals, quota in whole MB. */
+    private static function withMegabytes(array $row): array
+    {
+        $row['used_mb'] = number_format($row['used'] / (1024 * 1024), 2, '.', '') . ' MB';
+        $row['quota_mb'] = $row['quota'] > 0 ? ($row['quota'] / (1024 * 1024)) . ' MB' : 'unlimited';
+        return $row;
     }
 }
