@@ -91,7 +91,7 @@ jobs:
         run: make compile-mo
 
       - name: Run code linting
-        run: vendor/bin/phpcs . --standard=PSR2 --ignore=vendor/,assets/,node_modules/,tests/js/,tests/ --colors --extensions=php
+        run: vendor/bin/phpcs . --standard=PSR2 --ignore=vendor/,assets/,node_modules/,tests/js/,tests/,test/stubs/OSC/ --colors --extensions=php
 
       - name: Run unit tests with coverage
         run: make test-coverage
