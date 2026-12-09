@@ -96,7 +96,15 @@ class SetCommandTest extends TestCase
             $this->harness->run(new SetCommand(), ['site' => 'nowhere', 'megabytes' => '10']);
             $this->fail('Expected an unknown site to fail.');
         } catch (\RuntimeException $e) {
+            $this->assertSame("Site 'nowhere' was not found.", $e->getMessage());
             $this->assertSame([], $this->settings['Omeka\Settings\Site']->values);
         }
+    }
+
+    public function testUnknownUserFailsWithItsOwnMessage(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage("User 'nobody@example.org' was not found.");
+        $this->harness->run(new SetCommand(), ['user' => 'nobody@example.org', 'megabytes' => '10']);
     }
 }

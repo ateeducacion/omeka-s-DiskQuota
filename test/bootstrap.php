@@ -16,6 +16,7 @@ require_once __DIR__ . '/stubs/Omeka/Settings.php';
 require_once __DIR__ . '/stubs/Omeka/Settings/User.php';
 require_once __DIR__ . '/stubs/Omeka/Api/Manager.php';
 require_once __DIR__ . '/stubs/Omeka/Api/Exception/ValidationException.php';
+require_once __DIR__ . '/stubs/Omeka/Api/Exception/NotFoundException.php';
 require_once __DIR__ . '/stubs/Omeka/Stdlib/Message.php';
 require_once __DIR__ . '/stubs/Omeka/Stdlib/ErrorStore.php';
 require_once __DIR__ . '/stubs/Omeka/Entity/User.php';

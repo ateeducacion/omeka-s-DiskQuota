@@ -38,7 +38,7 @@ class FakeApi extends \Omeka\Api\Manager
             }
             return $this->response($representation);
         }
-        throw new \RuntimeException("{$resource} not found");
+        throw new \Omeka\Api\Exception\NotFoundException("{$resource} not found");
     }
 
     private function representation(array $fields): object
