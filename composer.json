@@ -21,11 +21,11 @@
         "site"
     ],
     "require": {
-        "php": "^8.2"
+        "php": "^8.3"
     },
     "config": {
         "platform": {
-            "php": "8.2"
+            "php": "8.3"
         },
         "allow-plugins": {
             "omeka/composer-addon-installer": true
@@ -38,7 +38,6 @@
         "phpunit/phpunit": "^9.6",
         "zerocrates/extract-tagged-strings": "dev-master",
         "laminas/laminas-form": "^3.4",
-        "laminas/laminas-test": "^4.0",
         "laminas/laminas-servicemanager": "^3.11",
         "laminas/laminas-eventmanager": "^3.5",
         "laminas/laminas-mvc": "^3.3",

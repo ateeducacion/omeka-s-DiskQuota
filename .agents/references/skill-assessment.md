@@ -39,4 +39,4 @@ Not installed: `omeka-s-theme-development`, `omeka-s-rest-api`, `omeka-s-linked-
 harness, but the module itself ships no CLI commands on `main`; revisit if the open CLI extension
 PR is merged.
 
-Project rules take precedence; the module now targets Omeka S `^4.0.0` and PHP `^8.2`.
+Project rules take precedence; the module now targets Omeka S `^4.0.0` and PHP `^8.3`.
