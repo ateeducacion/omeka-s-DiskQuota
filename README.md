@@ -84,6 +84,10 @@ XDEBUG_MODE=coverage make test-coverage
 - Omeka S 4.x or later
 - PHP 8.2+ (module and tests)
 
+> Omeka S checks `omeka_version_constraint` when it discovers a module, but it does
+> not check the module's PHP requirement when installing from a ZIP. Upgrade PHP
+> before installing or activating this module.
+
 ## License
 
 Published under the [GNU GPLv3](LICENSE).
