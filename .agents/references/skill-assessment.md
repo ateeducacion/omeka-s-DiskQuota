@@ -18,3 +18,25 @@ following [OpenAI's skills and prompts guidance](https://developers.openai.com/b
 [Anthropic's prompting guidance](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5),
 [context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents),
 and [Agent Skills](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills).
+
+## Omeka S community skills (v0.2.1)
+
+Reviewed on 2026-12-10. Eight skills from
+[omeka-s-contrib/omeka-s-skills](https://github.com/omeka-s-contrib/omeka-s-skills) (tag
+`v0.2.1`, MIT) were installed with
+`gh skills install omeka-s-contrib/omeka-s-skills <skill>@v0.2.1 --dir .agents/skills`; they keep
+GitHub provenance for the weekly updater and each keeps its upstream `LICENSE.txt`.
+
+Selected: `omeka-s-module-development` (module lifecycle, quota listeners and services),
+`omeka-s-testing` (PHPUnit under `test/`, SQLite integration script, CI), `omeka-s-mutation-testing`
+(whether the PHP tests catch real faults; no engine is installed yet), `omeka-s-security` (quota
+enforcement, file ingest limits, site membership and authorization checks),
+`omeka-s-blueprints` (`blueprint.json`), `omeka-s-playground` (PR preview), `omeka-s-docker`
+(compose stack) and `omeka-s-router` (orientation).
+
+Not installed: `omeka-s-theme-development`, `omeka-s-rest-api`, `omeka-s-linked-data`,
+`omeka-s-cli` and `omeka-s-cli-extension`. The integration job downloads Omeka-S-Cli as a test
+harness, but the module itself ships no CLI commands on `main`; revisit if the open CLI extension
+PR is merged.
+
+Project rules take precedence; the module now targets Omeka S `^4.0.0` and PHP `^8.3`.
