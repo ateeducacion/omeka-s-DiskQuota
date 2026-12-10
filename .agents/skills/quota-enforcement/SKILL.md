@@ -7,7 +7,8 @@ description: "Change upload quota checks, user/site quota settings, or disk-usag
 
 Trace the event registrations in `Module.php` through `src/Listener/*QuotaListener.php`,
 `src/Listener/SiteAssignmentListener.php`, `src/Listener/SiteResourcesListener.php`,
-`src/Service/PendingUploads.php`, `src/Service/DiskQuotaManager.php`, and the settings forms.
+`src/Service/PendingUploads.php`, `src/Service/DiskQuotaManager.php`, the settings forms, and the
+omeka-s-cli commands in `src/Cli/` (they read and write the same settings).
 Upload checks run on `media.ingest_file.pre` against the real temp file, for every ingester.
 The listener services own upload checks and user/site display and settings handlers.
 

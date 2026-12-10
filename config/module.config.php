@@ -23,6 +23,14 @@ return [
             dirname(__DIR__) . '/view',
         ],
     ],
+    // Commands for omeka-s-cli (https://github.com/GhentCDH/Omeka-S-Cli), loaded only by omeka-s-cli.
+    'omeka_s_cli' => [
+        'api' => '^0.2',
+        'commands' => [
+            Cli\ReportCommand::class,
+            Cli\SetCommand::class,
+        ],
+    ],
     'translator' => [
         'translation_file_patterns' => [
             [

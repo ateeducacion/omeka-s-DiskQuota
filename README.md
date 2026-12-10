@@ -67,6 +67,27 @@ See the official docs for [Installing a module](http://omeka.org/s/docs/user-man
 
 Uploads that exceed the configured quota are blocked. Site usage counts original media only for items assigned to the site. Attaching an item set does not add its items to the site's usage. Uploads to an item assigned to multiple sites must fit every site's quota.
 
+### omeka-s-cli commands
+
+With an [omeka-s-cli](https://github.com/GhentCDH/Omeka-S-Cli) release that supports extension commands,
+an active DiskQuota module adds these commands. The module declares them under `omeka_s_cli` in
+`config/module.config.php`; only omeka-s-cli loads them.
+
+| Command | What it does |
+|---|---|
+| `disk-quota:report [--user <id\|email>] [--site <id\|slug>]` | Usage, quota (bytes, `0` = unlimited) and whether it is exceeded, for every user and site or only the ones given (`--json`, `--csv`); the table adds MB columns |
+| `disk-quota:set (--user <id\|email> \| --site <id\|slug> \| --default-user \| --default-site) <megabytes>` | Set a quota in whole MB, `0` for unlimited; exactly one target |
+
+Data goes to standard output and messages to standard error:
+
+```bash
+omeka-s-cli disk-quota:report --json | jq '.[] | select(.exceeded)'
+omeka-s-cli disk-quota:set --user editor@example.org 500
+omeka-s-cli disk-quota:set --default-site 2000
+```
+
+`--skip-extensions` (or `OMEKA_S_CLI_SKIP_EXTENSIONS=1`) makes omeka-s-cli ignore these commands.
+
 ## Coverage
 
 CI installs dependencies from `composer.lock`, runs PHPUnit with PCOV, and fails below 90% line coverage across `Module.php` and `src/`. The SQLite regression tests require `pdo_sqlite` and exercise the actual site membership queries. Codecov receives the Clover report using GitHub OIDC authentication, with no upload token required. Both project and patch coverage targets are 90%.
