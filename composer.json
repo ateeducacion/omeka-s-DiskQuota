@@ -21,11 +21,11 @@
         "site"
     ],
     "require": {
-        "php": ">=8.1"
+        "php": "^8.2"
     },
     "config": {
         "platform": {
-            "php": "8.1"
+            "php": "8.2"
         },
         "allow-plugins": {
             "omeka/composer-addon-installer": true
@@ -34,7 +34,7 @@
     "minimum-stability": "dev",
     "prefer-stable": true,
     "require-dev": {
-        "squizlabs/php_codesniffer": "*",
+        "squizlabs/php_codesniffer": "^4.0",
         "phpunit/phpunit": "^9.6",
         "zerocrates/extract-tagged-strings": "dev-master",
         "laminas/laminas-form": "^3.4",

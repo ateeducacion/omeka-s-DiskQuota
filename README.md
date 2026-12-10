@@ -82,7 +82,7 @@ XDEBUG_MODE=coverage make test-coverage
 ## Requirements
 
 - Omeka S 4.x or later
-- PHP 8.1+ (module and tests)
+- PHP 8.2+ (module and tests)
 
 ## License
 
