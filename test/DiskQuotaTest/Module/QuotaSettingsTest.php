@@ -33,7 +33,9 @@ class QuotaSettingsTest extends TestCase
         $settings = $this->getMockBuilder(\stdClass::class)->addMethods(['setTargetId', 'set'])->getMock();
         $settings->expects($shouldSave ? $this->once() : $this->never())->method('setTargetId')->with(7);
         $field = 'diskquota_' . strtolower($kind) . '_quota';
-        $settings->expects($shouldSave ? $this->once() : $this->never())->method('set')->with($field, $this->identicalTo((int) $quota));
+        $settings->expects($shouldSave ? $this->once() : $this->never())
+            ->method('set')
+            ->with($field, $this->identicalTo((int) $quota));
         $services->setService('Omeka\\Settings\\' . $kind, $settings);
         $resource = $resourceExists ? $this->double(['getId' => 7]) : null;
         $event = new Event('api.update.post', null, [
