@@ -23,7 +23,7 @@ class QuotaSettingsTest extends TestCase
         string $kind,
         string $key,
         ?string $role,
-        $quota,
+        int|string|null $quota,
         bool $resourceExists,
         bool $shouldSave
     ): void {

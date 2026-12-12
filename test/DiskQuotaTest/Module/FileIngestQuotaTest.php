@@ -249,15 +249,22 @@ class FileIngestQuotaTest extends TestCase
         }
     }
 
-    /** @dataProvider ignoredFileProbes */
+    /**
+     * An ignored file must reserve exactly zero bytes: a later upload of the
+     * quota size is allowed and one byte more is rejected. A positive tracked
+     * amount breaks the first probe, a negative one breaks the second.
+     *
+     * @dataProvider ignoredFileProbes
+     */
     public function testIgnoredFilesTrackZeroPendingBytes(
+        string $scope,
         string $operation,
         bool $original,
         int $bytes,
         int $probe,
         bool $rejected
     ): void {
-        $this->setQuota('user');
+        $this->setQuota($scope);
         $this->ingest($this->media(1, [10]), $bytes, $operation, $original);
         if ($rejected) {
             $this->expectException(ValidationException::class);
@@ -270,10 +277,25 @@ class FileIngestQuotaTest extends TestCase
 
     public function ignoredFileProbes(): array
     {
-        return [
-            'non-original tracks zero: probe at the boundary is allowed' => ['create', false, 1000, 100, false],
-            'zero-size original tracks zero: probe over the boundary is rejected' => ['create', true, 0, 101, true],
+        $cases = [];
+        $ignored = [
+            'non-original non-zero file' => ['create', false, 1000],
+            'zero-size original file' => ['create', true, 0],
         ];
+        foreach ($ignored as $label => [$operation, $original, $bytes]) {
+            foreach (['user', 'site'] as $scope) {
+                foreach ([100 => false, 101 => true] as $probe => $rejected) {
+                    $cases[sprintf(
+                        '%s in %s scope: %d-byte probe is %s',
+                        $label,
+                        $scope,
+                        $probe,
+                        $rejected ? 'rejected' : 'allowed'
+                    )] = [$scope, $operation, $original, $bytes, $probe, $rejected];
+                }
+            }
+        }
+        return $cases;
     }
 
     private function setQuota(string $scope): void
