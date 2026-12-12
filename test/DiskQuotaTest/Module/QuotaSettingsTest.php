@@ -23,7 +23,7 @@ class QuotaSettingsTest extends TestCase
         string $kind,
         string $key,
         ?string $role,
-        ?int $quota,
+        $quota,
         bool $resourceExists,
         bool $shouldSave
     ): void {
@@ -33,7 +33,9 @@ class QuotaSettingsTest extends TestCase
         $settings = $this->getMockBuilder(\stdClass::class)->addMethods(['setTargetId', 'set'])->getMock();
         $settings->expects($shouldSave ? $this->once() : $this->never())->method('setTargetId')->with(7);
         $field = 'diskquota_' . strtolower($kind) . '_quota';
-        $settings->expects($shouldSave ? $this->once() : $this->never())->method('set')->with($field, $quota);
+        $settings->expects($shouldSave ? $this->once() : $this->never())
+            ->method('set')
+            ->with($field, $this->identicalTo((int) $quota));
         $services->setService('Omeka\\Settings\\' . $kind, $settings);
         $resource = $resourceExists ? $this->double(['getId' => 7]) : null;
         $event = new Event('api.update.post', null, [
@@ -52,6 +54,7 @@ class QuotaSettingsTest extends TestCase
         foreach (['User' => ['user-settings'], 'Site' => ['site_settings', 'o:settings']] as $kind => $keys) {
             foreach ($keys as $key) {
                 $cases[] = [$kind, $key, 'global_admin', 123, true, true];
+                $cases[] = [$kind, $key, 'global_admin', '123', true, true];
                 $cases[] = [$kind, $key, 'global_admin', 0, true, true];
                 $cases[] = [$kind, $key, 'global_admin', -1, true, false];
                 $cases[] = [$kind, $key, 'editor', 123, true, false];

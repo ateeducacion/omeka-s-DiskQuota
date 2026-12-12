@@ -249,6 +249,33 @@ class FileIngestQuotaTest extends TestCase
         }
     }
 
+    /** @dataProvider ignoredFileProbes */
+    public function testIgnoredFilesTrackZeroPendingBytes(
+        string $operation,
+        bool $original,
+        int $bytes,
+        int $probe,
+        bool $rejected
+    ): void {
+        $this->setQuota('user');
+        $this->ingest($this->media(1, [10]), $bytes, $operation, $original);
+        if ($rejected) {
+            $this->expectException(ValidationException::class);
+        }
+        $this->ingest($this->media(1, [10]), $probe);
+        if (!$rejected) {
+            $this->assertSame([], $this->deleted);
+        }
+    }
+
+    public function ignoredFileProbes(): array
+    {
+        return [
+            'non-original tracks zero: probe at the boundary is allowed' => ['create', false, 1000, 100, false],
+            'zero-size original tracks zero: probe over the boundary is rejected' => ['create', true, 0, 101, true],
+        ];
+    }
+
     private function setQuota(string $scope): void
     {
         $manager = $this->createMock(DiskQuotaManager::class);

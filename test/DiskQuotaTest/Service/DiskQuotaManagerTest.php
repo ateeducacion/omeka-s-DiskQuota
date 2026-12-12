@@ -148,4 +148,86 @@ class DiskQuotaManagerTest extends TestCase
         $result = $diskQuotaManager->isQuotaExceeded(1, 999999999);
         $this->assertFalse($result);
     }
+
+    public function testUsageQueryBindsTheUserParameterExecutesAndReturnsAnInteger(): void
+    {
+        $statement = $this->getMockBuilder(\stdClass::class)
+            ->addMethods(['execute', 'fetchColumn', 'bindValue'])
+            ->getMock();
+        $statement->expects($this->once())->method('bindValue')->with(1, 42);
+        $statement->expects($this->once())->method('execute')->willReturn(true);
+        $statement->method('fetchColumn')->willReturn('123');
+        $connection = $this->getMockBuilder(\stdClass::class)->addMethods(['prepare'])->getMock();
+        $connection->expects($this->once())->method('prepare')->willReturn($statement);
+        $services = new ServiceManager();
+        $services->setService('Omeka\Connection', $connection);
+
+        $this->assertSame(123, (new DiskQuotaManager($services))->getUsedDiskSpaceByUser(42));
+    }
+
+    public function testSiteUsageQueryBindsTheSiteParameterExecutesAndReturnsAnInteger(): void
+    {
+        $statement = $this->getMockBuilder(\stdClass::class)
+            ->addMethods(['execute', 'fetchColumn', 'bindValue'])
+            ->getMock();
+        $statement->expects($this->once())->method('bindValue')->with(1, 7);
+        $statement->expects($this->once())->method('execute')->willReturn(true);
+        $statement->method('fetchColumn')->willReturn('456');
+        $connection = $this->getMockBuilder(\stdClass::class)->addMethods(['prepare'])->getMock();
+        $connection->expects($this->once())->method('prepare')->willReturn($statement);
+        $services = new ServiceManager();
+        $services->setService('Omeka\Connection', $connection);
+
+        $this->assertSame(456, (new DiskQuotaManager($services))->getUsedDiskSpaceBySite(7));
+    }
+
+    public function testUserQuotaBoundaryIsExclusiveAndDefaultsToZeroExtraBytes(): void
+    {
+        $quota = 2 * 1024 * 1024;
+        $manager = $this->managerFor(1024 * 1024, 2);
+        $this->assertFalse($manager->isQuotaExceeded(1, 1024 * 1024), 'exactly at quota is not exceeded');
+        $this->assertTrue($manager->isQuotaExceeded(1, 1024 * 1024 + 1));
+
+        $this->assertFalse($this->managerFor($quota, 2)->isQuotaExceeded(1), 'default is zero extra bytes');
+        $this->assertTrue($this->managerFor($quota + 1, 2)->isQuotaExceeded(1));
+    }
+
+    public function testSiteQuotaBoundaryIsExclusiveAndDefaultsToZeroExtraBytes(): void
+    {
+        $quota = 2 * 1024 * 1024;
+        $manager = $this->managerFor(1024 * 1024, 2);
+        $this->assertFalse($manager->isSiteQuotaExceeded(1, 1024 * 1024));
+        $this->assertTrue($manager->isSiteQuotaExceeded(1, 1024 * 1024 + 1));
+
+        $this->assertFalse($this->managerFor($quota, 2)->isSiteQuotaExceeded(1));
+        $this->assertTrue($this->managerFor($quota + 1, 2)->isSiteQuotaExceeded(1));
+    }
+
+    private function managerFor(int $usedBytes, int $quotaMb): DiskQuotaManager
+    {
+        $statement = $this->getMockBuilder(\stdClass::class)
+            ->addMethods(['execute', 'fetchColumn', 'bindValue'])
+            ->getMock();
+        $statement->method('execute')->willReturn(true);
+        $statement->method('fetchColumn')->willReturn($usedBytes);
+        $statement->method('bindValue')->willReturnSelf();
+
+        $connection = $this->getMockBuilder(\stdClass::class)->addMethods(['prepare'])->getMock();
+        $connection->method('prepare')->willReturn($statement);
+
+        $scopedSettings = $this->getMockBuilder(\stdClass::class)->addMethods(['get', 'setTargetId'])->getMock();
+        $scopedSettings->method('get')->willReturn($quotaMb);
+        $scopedSettings->method('setTargetId')->willReturnSelf();
+
+        $globalSettings = $this->getMockBuilder(\stdClass::class)->addMethods(['get'])->getMock();
+        $globalSettings->method('get')->willReturn(500);
+
+        $services = new ServiceManager();
+        $services->setService('Omeka\Connection', $connection);
+        $services->setService('Omeka\Settings\User', $scopedSettings);
+        $services->setService('Omeka\Settings\Site', $scopedSettings);
+        $services->setService('Omeka\Settings', $globalSettings);
+
+        return new DiskQuotaManager($services);
+    }
 }
