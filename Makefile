@@ -188,7 +188,6 @@ help:
 	@echo "  i18n              - Run full translation workflow (generate, update, check, compile)"
 	@echo ""
 	@echo "Data & module:"
-	@echo "  import-sample     - Import sample CSV inside the container"
 	@echo "  enable-module     - Enable this module inside Omeka S"
 	@echo ""
 	@echo "Other:"
@@ -234,10 +233,6 @@ ps:
 	docker compose ps
 
 fresh: clean upd
-
-import-sample:
-	@echo "Importing sample CSV inside the container..."
-	docker compose exec omeka sh -lc 'php import_cli.php "$$OMEKA_CSV_IMPORT_FILE"'
 
 enable-module:
 	@echo "Enabling DiskQuota module inside Omeka S..."
