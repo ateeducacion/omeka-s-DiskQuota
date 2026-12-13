@@ -24,15 +24,19 @@ DiskQuota lets administrators set and enforce per-user and per-site storage limi
 - Start stack: `make up` then open `http://localhost:8080`
 - Stop stack: `make down`
 
-This dev stack uses `erseco/alpine-omeka-s:4.2` (service `omeka`), configured from `blueprint.json` (the same file as the Omeka S Playground), and `mariadb`. Your module is mounted at `/var/www/html/volume/modules/DiskQuota`.
+This dev stack uses `erseco/alpine-omeka-s:4.2` (service `omeka`). Your module is mounted at `/var/www/html/volume/modules/DiskQuota`.
+It stores the data in a SQLite file in the `omekas_data` volume, so there is no database service. SQLite support is experimental and for development only.
+`blueprint.json` is the same file as the Omeka S Playground: on the first start it installs Omeka S from its `install` block (title, locale, timezone, administrator), and on every start it applies the rest (users, this module, the demo site, sample items).
+To start again from scratch, run `make clean`.
 
-### Sample Data (optional)
+### Sample Data
 
-- Place a CSV at `data/sample_data.csv` and it will be auto-imported on first boot when CSVImport is available.
-- Import manually any time: `make import-sample`
+`blueprint.json` creates an item set and six sample items with one media file each (images and an audio file), in Docker and in the Playground alike. Existing items (matched by title) are not created again.
 
-Default admin user (created on first boot):
-- `admin@example.com` password: `password`
+Users created automatically (from `blueprint.json`; the administrator comes from `install.admin`), all with password `password`:
+- `admin@example.com` (global_admin)
+- `editor@example.com` (editor)
+- `author@example.com` (author)
 
 ### Useful Make Targets
 
