@@ -252,16 +252,16 @@
         },
         {
             "name": "laminas/laminas-db",
-            "version": "2.22.1",
+            "version": "2.22.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laminas/laminas-db.git",
-                "reference": "cb28bd9199cd7d8a7a88ce57bfaf06c6a53fbb15"
+                "reference": "e5e27ba52bcd011e0f0a1afb08df96417054e209"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laminas/laminas-db/zipball/cb28bd9199cd7d8a7a88ce57bfaf06c6a53fbb15",
-                "reference": "cb28bd9199cd7d8a7a88ce57bfaf06c6a53fbb15",
+                "url": "https://api.github.com/repos/laminas/laminas-db/zipball/e5e27ba52bcd011e0f0a1afb08df96417054e209",
+                "reference": "e5e27ba52bcd011e0f0a1afb08df96417054e209",
                 "shasum": ""
             },
             "require": {
@@ -319,7 +319,7 @@
                     "type": "custom"
                 }
             ],
-            "time": "2026-12-14T14:57:00+00:00"
+            "time": "2026-12-16T12:20:12+00:00"
         },
         {
             "name": "laminas/laminas-escaper",
