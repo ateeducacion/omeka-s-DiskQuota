@@ -1,4 +1,8 @@
 <?php
+// Before PHP 8.4, the built-in server does not run auto_prepend_file for a router script.
+if (ini_get('auto_prepend_file')) {
+    require_once ini_get('auto_prepend_file');
+}
 $routes = [
     '/contradictory-item' => 'contradictory-item.php',
     '/pending-uploads' => 'pending-uploads.php',

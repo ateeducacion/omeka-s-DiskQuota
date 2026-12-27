@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Both the Omeka checkout and its database must be disposable.
 set -euo pipefail
-core=$(cd "${1:?Pass a disposable Omeka checkout with Composer dependencies}" && pwd)
+core=$(cd "${1:?Pass a disposable directory with an Omeka release}" && pwd)
 cli=$(cd "$(dirname "${2:?Pass the Omeka CLI PHAR}")" && pwd)/$(basename "$2")
+shim=$(cd "${3:?Pass the directory of a mysql-shim release}" && pwd)
 tests=$(cd "$(dirname "$0")" && pwd)
 scratch=$(mktemp -d)
 cleanup() {
@@ -19,7 +20,16 @@ cleanup() {
 }
 trap cleanup EXIT
 cd "$core"
-printf 'driver = "pdo_sqlite"\npath = "%s/quota.sqlite"\n' "$scratch" > config/database.ini
+# Omeka opens the connection before it reads its own configuration, so PHP loads mysql-shim itself: here, in the
+# servers below and in the jobs that Omeka starts.
+mkdir "$scratch/php"
+echo "auto_prepend_file = \"$shim/autoload.php\"" > "$scratch/php/mysql-shim.ini"
+export PHP_INI_SCAN_DIR="${PHP_INI_SCAN_DIR:-}:$scratch/php"
+cat > config/database.ini <<INI
+driverClass = "MysqlShim\Doctrine\Dbal2\Driver"
+dbname = "omeka"
+path = "$scratch/quota.sqlite"
+INI
 mkdir -p files modules
 ln -s "$(dirname "$(dirname "$tests")")" modules/DiskQuota
 php "$cli" core:install --admin-email admin@example.com --admin-password audit-test-password --title 'DiskQuota integration'
