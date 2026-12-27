@@ -2,23 +2,26 @@ Run this regression only in a disposable Omeka installation with DiskQuota activ
 and an administrator `admin@example.com`. It creates sites, items and uploaded
 media and requires the real core API, database and HTTP upload handling.
 
-CI runs it automatically on PHP 8.1 and SQLite in the `sqlite_integration` job
-of `.github/workflows/ci.yml`. The job checks out the SQLite-capable Omeka fork
-at `74a5e131f1881e9d565cf346ff090155b7ee833b`, installs its Composer dependencies
-and uses Omeka CLI 0.18.0, verified against its published SHA256, to install Omeka
-and activate this module. No production data or GitHub secrets are used.
+CI runs it automatically on PHP 8.3 and SQLite in the `sqlite_integration` job
+of `.github/workflows/ci.yml`. The job takes the official Omeka S 4.2.1 release,
+unmodified, and [mysql-shim](https://github.com/erseco/mysql-shim) 0.2.0, which
+runs Omeka's MySQL code on a SQLite file. Omeka CLI 0.18.0 installs Omeka and
+activates this module. The three downloads are verified against their published
+SHA256. No production data or GitHub secrets are used.
+`url-ingestion.php` downloads its fixtures from the loopback address, which Omeka S
+4.3 refuses: it needs another way to serve them before the job can use that version.
 The disposable instance accepts `image/png`, `text/plain` and `application/octet-stream`
 for the generated `.txt` fixture, whose detected MIME type varies by libmagic
 version; Omeka's file validation remains enabled.
 
-To run the same job locally, prepare a clean checkout of that core revision
-with `composer install --no-dev`, download the verified CLI PHAR, then run:
+To run the same job locally, download the three releases as the job does, unpack
+the two ZIP files, then run:
 
 ```sh
-bash test/integration/run-sqlite.sh /path/to/disposable/omeka /path/to/omeka-s-cli.phar
+bash test/integration/run-sqlite.sh /path/to/disposable/omeka-s /path/to/omeka-s-cli.phar /path/to/mysql-shim-0.2.0
 ```
 
-PHP needs Omeka's required extensions, including `pdo_sqlite` and `fileinfo`;
+PHP needs `pdo_sqlite` and Omeka's required extensions, including `pdo_mysql` and `fileinfo`;
 ImageMagick's `convert` command must also be available, as in the CI job.
 
 The runner executes five HTTP regressions, printing their checks and failing on

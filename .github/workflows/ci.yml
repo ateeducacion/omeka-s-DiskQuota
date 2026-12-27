@@ -28,28 +28,30 @@ jobs:
           persist-credentials: false
           path: module
 
-      # Upstream Omeka does not yet support SQLite; use the audited fork revision.
-      - uses: actions/checkout@v7
-        with:
-          repository: ateeducacion/omeka-s
-          ref: 74a5e131f1881e9d565cf346ff090155b7ee833b
-          persist-credentials: false
-          path: omeka
-
       - name: PHP setup
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           coverage: none
-          extensions: mbstring, intl, curl, dom, fileinfo, pdo_sqlite, xml, zip
-          tools: composer
+          # Omeka asks for pdo_mysql, although mysql-shim takes its place.
+          extensions: mbstring, intl, curl, dom, fileinfo, pdo_mysql, pdo_sqlite, xml, zip
 
       - name: Install Omeka thumbnailer
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends imagemagick
 
-      - name: Install Omeka dependencies
-        working-directory: omeka
-        run: composer install --no-dev --no-interaction --prefer-dist
+      # Omeka has no SQLite support: mysql-shim runs its MySQL code on a SQLite file.
+      # Omeka S 4.3 refuses to download from a private host, as url-ingestion.php does.
+      - name: Install pinned Omeka and mysql-shim releases
+        run: |
+          curl --fail --location --silent --show-error --remote-name-all \
+            https://github.com/omeka/omeka-s/releases/download/v4.2.1/omeka-s-4.2.1.zip \
+            https://github.com/erseco/mysql-shim/releases/download/v0.2.0/mysql-shim-0.2.0.zip
+          sha256sum --check <<'SUMS'
+          cc27d1c7aca0209523d19aa285f4a08e29e34950dcc446951a7c1311de348e82  omeka-s-4.2.1.zip
+          ad38d83894155e53d64e08c930add147fa19ac7c823cef6c12c453da9b7adb31  mysql-shim-0.2.0.zip
+          SUMS
+          unzip -q omeka-s-4.2.1.zip
+          unzip -q mysql-shim-0.2.0.zip
 
       - name: Install pinned Omeka CLI
         run: |
@@ -57,7 +59,7 @@ jobs:
           echo '439b99e0e4122fd927a2143ce810e0e68b393f73a660188118b7392574302b34  omeka-s-cli.phar' | sha256sum --check
 
       - name: Run real SQLite upload regression
-        run: bash module/test/integration/run-sqlite.sh omeka omeka-s-cli.phar
+        run: bash module/test/integration/run-sqlite.sh omeka-s omeka-s-cli.phar mysql-shim-0.2.0
 
   lint_and_test:
     runs-on: ubuntu-latest
